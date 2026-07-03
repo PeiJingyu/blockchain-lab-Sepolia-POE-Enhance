@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>⚙️ Settings</h2>
+<p class="text-muted">
+  Read-only configuration view. Values are edited in
+  <code>python-client/.env</code> and <code>local_config.json</code>;
+  this page never displays secret values.
+</p>
+
+<div class="alert alert-warning small">
+  <strong>Local-only Notice:</strong> {{ local_only_notice }}
+</div>
+
+<h5>Application Config</h5>
+<table class="table table-sm">
+  <tbody>
+    <tr><th>Default network</th><td>{{ default_network }}</td></tr>
+    <tr><th>Dashboard host</th><td>{{ local_cfg.dashboard_host }}</td></tr>
+    <tr><th>Dashboard port</th><td>{{ local_cfg.dashboard_port }}</td></tr>
+    <tr>
+      <th>Private key</th>
+      <td>Configured: {% if private_key_configured %}<span class="badge bg-success">yes</span>{% else %}<span class="badge bg-secondary">no</span>{% endif %}</td>
+    </tr>
+    <tr>
+      <th>IPFS provider</th>
+      <td>
+        {{ ipfs_provider }}
+        {% if ipfs_provider != 'mock' %}
+        — token configured:
+        {% if ipfs_token_configured %}<span class="badge bg-success">yes</span>{% else %}<span class="badge bg-secondary">no</span>{% endif %}
+        {% endif %}
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<h5>Configured Networks</h5>
+<div class="table-responsive">
+  <table class="table table-sm table-hover align-middle">
+    <thead class="table-dark">
+      <tr>
+        <th>Network</th>
+        <th>Chain ID</th>
+        <th>RPC configured</th>
+        <th>Contract resolvable</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for n in networks %}
+      <tr>
+        <td>{{ n.name }} <span class="text-muted">({{ n.key }})</span></td>
+        <td>{{ n.chain_id }}</td>
+        <td>
+          {% if n.rpc_configured %}
+          <span class="badge bg-success">yes</span>
+          {% else %}
+          <span class="badge bg-secondary">no</span>
+          <span class="text-muted small">set {{ n.rpc_env_key }}</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if n.contract_configured %}
+          <span class="badge bg-success">yes</span>
+          {% else %}
+          <span class="badge bg-secondary">no</span>
+          <span class="text-muted small">set {{ n.contract_env_key }}</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<a href="/dashboard/system" class="btn btn-outline-primary mt-2">System Status</a>
+<a href="/" class="btn btn-outline-secondary mt-2">Back</a>
+{% endblock %}

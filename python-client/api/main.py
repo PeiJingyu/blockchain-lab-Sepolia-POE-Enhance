@@ -28,6 +28,7 @@ from fastapi.staticfiles import StaticFiles
 from api import API_NAME, API_VERSION
 from api.routes_batches import router as batches_router
 from api.routes_dashboard import router as dashboard_router
+from api.routes_dashboard_system import router as dashboard_system_router
 from api.routes_deployment import router as deployment_router
 from api.routes_evidence import router as evidence_router
 from api.routes_evidence_model import router as evidence_model_router
@@ -37,6 +38,7 @@ from api.routes_health import router as health_router
 from api.routes_networks import router as networks_router
 from api.routes_packages import router as packages_router
 from api.routes_register import router as register_router
+from api.routes_system import router as system_router
 from api.routes_verify import router as verify_router
 
 _WEB_DIR = Path(__file__).resolve().parents[1] / "web"
@@ -95,6 +97,7 @@ app.mount(
 # ── Routers ────────────────────────────────────────────────────────
 
 app.include_router(dashboard_router, tags=["Dashboard"])
+app.include_router(dashboard_system_router, tags=["Dashboard System"])
 app.include_router(health_router, prefix="", tags=["Health"])
 app.include_router(files_router, prefix="/files", tags=["Files"])
 app.include_router(evidence_router, prefix="/evidence", tags=["Evidence"])
@@ -108,3 +111,4 @@ app.include_router(gas_router, prefix="/gas", tags=["Gas Studies"])
 app.include_router(
     evidence_model_router, prefix="/evidence-model", tags=["Evidence Model"]
 )
+app.include_router(system_router, prefix="/system", tags=["System"])

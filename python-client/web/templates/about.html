@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>ℹ️ About</h2>
+
+<table class="table table-sm w-auto">
+  <tbody>
+    <tr><th>Project</th><td>{{ info.app_name }}</td></tr>
+    <tr><th>Version</th><td>v{{ info.app_version }}</td></tr>
+    <tr><th>Evidence model</th>
+        <td>Evidence Model v{{ info.evidence_model_version }}
+            — <a href="/dashboard/evidence-model">view</a></td></tr>
+    <tr><th>Verification standard</th>
+        <td>Verification Standard v{{ info.verification_standard_version }}
+            — <a href="/dashboard/verification-standard">view</a></td></tr>
+    <tr><th>Schema</th><td>Evidence Schema v{{ info.schema_version }}</td></tr>
+    <tr><th>Source / releases</th>
+        <td><a href="{{ github_url }}" target="_blank">GitHub</a></td></tr>
+    <tr><th>License</th><td>MIT (see repository LICENSE)</td></tr>
+  </tbody>
+</table>
+
+<h5>What this application does</h5>
+<p>
+  A local-first blockchain proof-of-existence system: hash files, register
+  the hashes on-chain (single, IPFS, encrypted IPFS, or Merkle batches),
+  verify registrations, explain what each proof means, and export portable
+  evidence packages.
+</p>
+
+<div class="alert alert-warning">
+  <strong>Local-only Notice:</strong> {{ local_only_notice }}
+</div>
+
+<a href="/dashboard/system" class="btn btn-outline-primary mt-2">System Status</a>
+<a href="/" class="btn btn-outline-secondary mt-2">Back</a>
+{% endblock %}

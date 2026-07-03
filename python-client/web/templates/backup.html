@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>💾 Backup &amp; Restore</h2>
+<p class="text-muted">
+  Backups archive evidence JSON, packages, reports, the SQLite database,
+  network configs and the app config file. Secrets (<code>.env</code>,
+  private keys, passwords) are never included.
+</p>
+
+{% if message %}
+<div class="alert alert-success">{{ message }}</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<form method="post" action="/dashboard/backup/create" class="mb-4">
+  <button type="submit" class="btn btn-primary">Create Backup</button>
+</form>
+
+<h5>Existing Backups</h5>
+{% if backups %}
+<div class="table-responsive">
+  <table class="table table-hover table-sm align-middle">
+    <thead class="table-dark">
+      <tr>
+        <th>Backup</th>
+        <th>Size</th>
+        <th>Download</th>
+        <th>Restore</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in backups %}
+      <tr>
+        <td class="hash-text">{{ b.name }}</td>
+        <td>{{ "%.1f"|format(b.size_bytes / 1024) }} KB</td>
+        <td>
+          <a href="/system/backups/{{ b.name }}/download"
+             class="btn btn-sm btn-outline-success">Download</a>
+        </td>
+        <td>
+          <form method="post" action="/dashboard/backup/restore" class="d-flex gap-2 align-items-center">
+            <input type="hidden" name="backup_name" value="{{ b.name }}">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="confirm"
+                     value="1" id="confirm-{{ loop.index }}">
+              <label class="form-check-label small" for="confirm-{{ loop.index }}">
+                I understand this may overwrite local evidence data.
+              </label>
+            </div>
+            <button type="submit" class="btn btn-sm btn-outline-danger">Restore</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="alert alert-info">No backups yet. Create one above.</div>
+{% endif %}
+
+<a href="/dashboard/system" class="btn btn-outline-primary mt-2">System Status</a>
+<a href="/" class="btn btn-outline-secondary mt-2">Back</a>
+{% endblock %}

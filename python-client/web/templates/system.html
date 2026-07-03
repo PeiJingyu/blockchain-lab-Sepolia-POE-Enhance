@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>🖥 System Status</h2>
+<p class="text-muted">Application state, versions and readiness.</p>
+
+<div class="alert alert-warning small">
+  <strong>Local-only Notice:</strong> {{ local_only_notice }}
+</div>
+
+<div class="row">
+  <div class="col-md-6">
+    <h5>Application</h5>
+    <table class="table table-sm">
+      <tbody>
+        <tr><th>App</th><td>{{ info.app_name }}</td></tr>
+        <tr><th>App version</th><td>v{{ info.app_version }}</td></tr>
+        <tr><th>Evidence model</th><td>Evidence Model v{{ info.evidence_model_version }}</td></tr>
+        <tr><th>Schema version</th><td>v{{ info.schema_version }}</td></tr>
+        <tr><th>Verification standard</th><td>v{{ info.verification_standard_version }}</td></tr>
+        <tr><th>Default network</th><td>{{ local_cfg.default_network }}</td></tr>
+        <tr><th>App home</th><td class="hash-text">{{ paths.app_home }}</td></tr>
+        <tr>
+          <th>SQLite database</th>
+          <td>
+            {% if db_ok %}
+            <span class="badge bg-success">accessible</span>
+            {% else %}
+            <span class="badge bg-danger">not accessible</span>
+            {% endif %}
+            <span class="hash-text small">{{ paths.database_path }}</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h5>Available Networks</h5>
+    <ul>
+      {% for n in networks %}
+      <li>{{ n.name }} <span class="text-muted">({{ n.key }}, chain {{ n.chain_id }})</span></li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="col-md-6">
+    <h5>Readiness</h5>
+    <p>
+      <span class="badge {% if report.readiness == 'NOT_READY' %}bg-danger{% elif report.readiness == 'READY_FOR_LOCAL_USE' %}bg-warning text-dark{% else %}bg-success{% endif %} fs-6">
+        {{ report.readiness }}
+      </span>
+      <span class="text-muted small ms-2">
+        {{ report.warnings }} warning(s), {{ report.failures }} failure(s)
+      </span>
+    </p>
+
+    <h5>Health Checks</h5>
+    <table class="table table-sm table-hover">
+      <tbody>
+        {% for c in report.checks %}
+        <tr>
+          <td style="width: 4rem">
+            {% if c.status == 'ok' %}
+            <span class="badge bg-success">OK</span>
+            {% elif c.status == 'warn' %}
+            <span class="badge bg-warning text-dark">WARN</span>
+            {% else %}
+            <span class="badge bg-danger">FAIL</span>
+            {% endif %}
+          </td>
+          <td>{{ c.name }}</td>
+          <td class="text-muted small">{{ c.detail }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<a href="/dashboard/settings" class="btn btn-outline-primary mt-2">Settings</a>
+<a href="/dashboard/backup" class="btn btn-outline-primary mt-2">Backup &amp; Restore</a>
+<a href="/dashboard/about" class="btn btn-outline-secondary mt-2">About</a>
+<a href="/system/status" class="btn btn-outline-secondary mt-2" target="_blank">JSON API</a>
+<a href="/" class="btn btn-outline-secondary mt-2">Back</a>
+{% endblock %}

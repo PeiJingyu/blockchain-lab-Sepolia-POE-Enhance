@@ -85,6 +85,14 @@ blockchain-lab-Sepolia-POE-Enhance/
 │   │   ├── verification_standard.py   # Stage 14: programmatic verification standard
 │   │   ├── evidence_explainer.py      # Stage 14: human-readable evidence explanations
 │   │   ├── explain_evidence.py        # Stage 14: explainer CLI alias
+│   │   ├── app.py              #   Stage 15: python -m proof_client.app entry point
+│   │   ├── app_cli.py          #   Stage 15: unified poe-app CLI
+│   │   ├── app_paths.py        #   Stage 15: app home directory resolution
+│   │   ├── app_config.py       #   Stage 15: local_config.json + init workflow
+│   │   ├── app_health.py       #   Stage 15: doctor / readiness grading
+│   │   ├── backup_restore.py   #   Stage 15: evidence backup & safe restore
+│   │   ├── app_logging.py      #   Stage 15: rotating app/api/error logs
+│   │   ├── version.py          #   Stage 15: unified version information
 │   │   ├── test_all.py         #   Full module test suite
 │   │   ├── test_stage6.py      #   Stage 6 test suite
 │   │   ├── test_stage7.py      #   Stage 7 test suite (IPFS)
@@ -106,7 +114,10 @@ blockchain-lab-Sepolia-POE-Enhance/
 │   ├── packages/               #   Generated evidence packages (ZIP)
 │   │   └── batches/            #   Stage 9: batch evidence package ZIPs
 │   ├── .env.example
+│   ├── pyproject.toml          #   Stage 15: poe-evidence-app package + poe-app entry point
 │   └── requirements.txt
+│
+├── scripts/                    # Stage 15: install_dev.sh / run_app.sh / check_app.sh
 │
 ├── cpp-core/                   # C++ blockchain concept learning
 │
@@ -244,6 +255,27 @@ python -m api.test_stage14_evidence_model_api
 # Stage 14: Evidence model dashboard pages (30 test cases)
 python -m api.test_stage14_dashboard
 
+# Stage 15: App home & paths (40 test cases)
+python -m proof_client.test_stage15_app_paths
+
+# Stage 15: App config & init (29 test cases)
+python -m proof_client.test_stage15_app_config
+
+# Stage 15: Health checks / doctor (36 test cases)
+python -m proof_client.test_stage15_app_health
+
+# Stage 15: Backup & restore (48 test cases)
+python -m proof_client.test_stage15_backup_restore
+
+# Stage 15: poe-app CLI (51 test cases)
+python -m proof_client.test_stage15_app_cli
+
+# Stage 15: System API (56 test cases)
+python -m api.test_stage15_system_api
+
+# Stage 15: Dashboard system pages (47 test cases)
+python -m api.test_stage15_dashboard_system
+
 # Include on-chain tests (requires Sepolia ETH, consumes gas)
 python -m proof_client.test_all --chain
 ```
@@ -270,7 +302,14 @@ python -m proof_client.test_all --chain
 | Stage 14 verification standard (`proof_client.test_stage14_verification_standard`) | 48 |
 | Stage 14 API (`api.test_stage14_evidence_model_api`) | 46 |
 | Stage 14 dashboard (`api.test_stage14_dashboard`) | 30 |
-| **Total** | **1358** |
+| Stage 15 app paths (`proof_client.test_stage15_app_paths`) | 40 |
+| Stage 15 app config (`proof_client.test_stage15_app_config`) | 29 |
+| Stage 15 health / doctor (`proof_client.test_stage15_app_health`) | 36 |
+| Stage 15 backup & restore (`proof_client.test_stage15_backup_restore`) | 48 |
+| Stage 15 CLI (`proof_client.test_stage15_app_cli`) | 51 |
+| Stage 15 system API (`api.test_stage15_system_api`) | 56 |
+| Stage 15 dashboard system (`api.test_stage15_dashboard_system`) | 47 |
+| **Total** | **1665** |
 
 ## Evidence Package (Stage 6)
 
@@ -699,6 +738,65 @@ every evidence detail page.
 | [docs/trust_boundary_v1.md](docs/trust_boundary_v1.md) | Trusted / semi-trusted / untrusted components |
 
 📄 Full design: [docs/stage14_evidence_model_documentation.md](docs/stage14_evidence_model_documentation.md)
+
+## Stage 15 — Local Evidence Application Packaging
+
+Stage 15 packages the proof-of-existence system into a **local-first
+evidence application**. It introduces a unified application CLI
+(`poe-app`), a standard local data directory (`~/.poe-app`, overridable
+via `POE_APP_HOME`), an initialization workflow, health checks with
+readiness grading, backup and restore, a system status API, dashboard
+system pages, and install/run scripts.
+
+The goal is to make the project easier to install, run, inspect, and
+preserve.
+
+### Quick Start (packaged app)
+
+```bash
+cd python-client
+pip install -e .
+poe-app init
+poe-app doctor
+poe-app run
+```
+
+Then open <http://127.0.0.1:8000/> — or use the helper scripts
+`scripts/install_dev.sh`, `scripts/run_app.sh`, `scripts/check_app.sh`.
+
+### poe-app CLI
+
+```
+poe-app init       initialise app home, config file, database
+poe-app run        start FastAPI + dashboard (default 127.0.0.1:8000)
+poe-app status     show version, paths and quick state
+poe-app doctor     health checks + readiness grading (--check-rpc probes RPC)
+poe-app backup     create a backup zip (never includes .env / keys)
+poe-app restore    restore from a backup zip (requires --confirm)
+poe-app version    show all version fields (--json)
+```
+
+Doctor readiness levels: `NOT_READY` → `READY_FOR_LOCAL_USE` →
+`READY_FOR_CHAIN_READ` → `READY_FOR_CHAIN_WRITE` → `READY_FOR_DEPLOYMENT`.
+
+### System API & Dashboard
+
+```
+GET  /system/status     GET  /system/version    GET  /system/paths
+GET  /system/doctor     GET  /system/backups    POST /system/backup
+POST /system/restore    (requires {"confirm": true})
+```
+
+Dashboard pages: `/dashboard/system`, `/dashboard/settings` (read-only,
+secrets shown as configured yes/no), `/dashboard/backup`,
+`/dashboard/about`.
+
+> **Local-only Notice:** This application is designed to run on
+> 127.0.0.1 for local evidence management. Do not bind it to 0.0.0.0 or
+> expose it to the public internet without adding authentication and
+> access control.
+
+📄 Full design: [docs/stage15_local_application_packaging.md](docs/stage15_local_application_packaging.md)
 
 ## FastAPI Evidence Service (Stage 10)
 
