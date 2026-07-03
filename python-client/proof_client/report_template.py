@@ -8,6 +8,12 @@ draw from this module.
 
 from datetime import datetime, timezone
 from proof_client.evidence_schema import EvidenceRecord
+from proof_client.evidence_model import (
+    EVIDENCE_MODEL_VERSION,
+    PROOF_BOUNDARY_NOTICE,
+    SCHEMA_VERSION,
+    VERIFICATION_STANDARD_VERSION,
+)
 
 
 LIMITATIONS_TEXT = (
@@ -86,6 +92,17 @@ def build_certificate_data(record: EvidenceRecord, manifest_hash: str = "") -> d
         # ── Local Evidence ───────────────────────────────────────────
         "evidence_filename": f"evidence_{short}.json",
         "package_manifest_hash": manifest_hash or "N/A",
+        # ── Evidence Model (Stage 14) ────────────────────────────────
+        "evidence_model_version": (
+            record.evidence_model_version or EVIDENCE_MODEL_VERSION
+        ),
+        "schema_version": record.schema_version or SCHEMA_VERSION,
+        "verification_standard_version": (
+            record.verification_standard_version
+            or VERIFICATION_STANDARD_VERSION
+        ),
+        "evidence_type": record.evidence_type or record.semantic_evidence_type,
+        "proof_boundary_notice": PROOF_BOUNDARY_NOTICE,
         # ── Boilerplate ──────────────────────────────────────────────
         "limitations": LIMITATIONS_TEXT,
         "declaration": DECLARATION_TEXT,
@@ -207,6 +224,10 @@ They are derived from the same bytes but are not the same identifier.
 |-------|-------|
 | **Evidence JSON** | `{d['evidence_filename']}` |
 | **Package manifest hash** | `{d['package_manifest_hash']}` |
+| **Evidence Model Version** | {d['evidence_model_version']} |
+| **Schema Version** | {d['schema_version']} |
+| **Verification Standard** | {d['verification_standard_version']} |
+| **Evidence Type** | `{d['evidence_type']}` |
 
 ---
 
@@ -250,13 +271,19 @@ recomputes the original SHA-256, and confirms it matches the fingerprint above.
 
 ---
 
-## 9. Limitations
+## 9. Proof Boundary Notice
+
+> {d['proof_boundary_notice']}
+
+---
+
+## 10. Limitations
 
 > {d['limitations']}
 
 ---
 
-## 10. Declaration
+## 11. Declaration
 
 {d['declaration']}
 

@@ -22,6 +22,13 @@ class DeploymentRecord:
 
     record_type: str = "contract_deployment"
     contract_name: str = "ProofOfExistence"
+
+    # Stage 14: Evidence Model v1.0 fields. record_type stays the
+    # storage-level type; evidence_type is the semantic classification.
+    evidence_model_version: str = "1.0"
+    schema_version: str = "1.0"
+    verification_standard_version: str = "1.0"
+    evidence_type: str = "deployment"
     network_key: str = ""
     network_display_name: str = ""
     chain_id: int = 0

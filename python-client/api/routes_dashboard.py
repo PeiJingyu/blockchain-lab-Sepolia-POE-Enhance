@@ -238,6 +238,64 @@ def evidence_page(request: Request):
         return _error(request, str(exc), title="Evidence Error", status_code=500)
 
 
+# ── Evidence model (Stage 14) ──────────────────────────────────────
+
+
+@router.get("/dashboard/evidence-model")
+def evidence_model_page(request: Request):
+    from proof_client.evidence_model import (
+        EVIDENCE_TYPE_TITLES,
+        PROOF_BOUNDARIES,
+        model_summary,
+    )
+
+    return _render(
+        request,
+        "evidence_model.html",
+        {
+            "title": "Evidence Model",
+            "model": model_summary(),
+            "proof_boundaries": PROOF_BOUNDARIES,
+            "titles": EVIDENCE_TYPE_TITLES,
+        },
+    )
+
+
+@router.get("/dashboard/verification-standard")
+def verification_standard_page(request: Request):
+    from api.routes_evidence_model import _VERIFICATION_PROCEDURES
+    from proof_client.evidence_model import VERIFICATION_STANDARD_VERSION
+
+    return _render(
+        request,
+        "verification_standard.html",
+        {
+            "title": "Verification Standard",
+            "version": VERIFICATION_STANDARD_VERSION,
+            "procedures": _VERIFICATION_PROCEDURES,
+        },
+    )
+
+
+@router.get("/dashboard/evidence/{file_hash}/explain")
+def evidence_explain_page(request: Request, file_hash: str):
+    from proof_client.evidence_explainer import explain_evidence
+
+    record = services.get_evidence_by_hash(file_hash)
+    if record is None:
+        return _error(
+            request,
+            f"No evidence found for hash: {file_hash}",
+            title="Not Found",
+            status_code=404,
+        )
+    return _render(
+        request,
+        "evidence_explain.html",
+        {"title": "Explain Evidence", "explanation": explain_evidence(record)},
+    )
+
+
 @router.get("/dashboard/evidence/{file_hash}")
 def evidence_detail_page(request: Request, file_hash: str):
     record = services.get_evidence_by_hash(file_hash)

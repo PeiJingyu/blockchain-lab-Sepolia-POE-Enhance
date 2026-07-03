@@ -39,11 +39,24 @@ CREATE TABLE IF NOT EXISTS deployment_records (
 """
 
 
+# Stage 14 evidence model columns (migrated in on existing databases).
+_MODEL_COLUMNS = (
+    ("evidence_model_version", "TEXT DEFAULT '1.0'"),
+    ("schema_version", "TEXT DEFAULT '1.0'"),
+    ("verification_standard_version", "TEXT DEFAULT '1.0'"),
+    ("evidence_type", "TEXT DEFAULT 'deployment'"),
+)
+
+
 def _get_conn(db_path: Path | None = None) -> sqlite3.Connection:
     """Open a database connection and ensure the table exists."""
+    from proof_client.evidence_repository import ensure_column
+
     conn = sqlite3.connect(str(db_path or DB_PATH))
     conn.row_factory = sqlite3.Row
     conn.execute(_CREATE_TABLE_SQL)
+    for col, col_def in _MODEL_COLUMNS:
+        ensure_column(conn, "deployment_records", col, col_def)
     conn.commit()
     return conn
 

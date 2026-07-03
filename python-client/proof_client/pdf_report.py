@@ -228,6 +228,10 @@ def _build_story(record: EvidenceRecord, manifest_hash: str = "") -> list:
     story.append(_kv_table([
         ("Evidence JSON filename", d["evidence_filename"]),
         ("Package manifest hash",  d["package_manifest_hash"]),
+        ("Evidence Model Version", d["evidence_model_version"]),
+        ("Schema Version",         d["schema_version"]),
+        ("Verification Standard",  d["verification_standard_version"]),
+        ("Evidence Type",          d["evidence_type"]),
     ]))
 
     # ── Section 8: Verification Method ───────────────────────────
@@ -263,12 +267,16 @@ def _build_story(record: EvidenceRecord, manifest_hash: str = "") -> list:
         s["body"],
     ))
 
-    # ── Section 9: Limitations ───────────────────────────────────
-    story.append(Paragraph("9. Limitations", s["section"]))
+    # ── Section 9: Proof Boundary Notice (Stage 14) ──────────────
+    story.append(Paragraph("9. Proof Boundary Notice", s["section"]))
+    story.append(Paragraph(d["proof_boundary_notice"], s["warning"]))
+
+    # ── Section 10: Limitations ──────────────────────────────────
+    story.append(Paragraph("10. Limitations", s["section"]))
     story.append(Paragraph(LIMITATIONS_TEXT, s["warning"]))
 
-    # ── Section 10: Declaration ──────────────────────────────────
-    story.append(Paragraph("10. Declaration", s["section"]))
+    # ── Section 11: Declaration ──────────────────────────────────
+    story.append(Paragraph("11. Declaration", s["section"]))
     story.append(Paragraph(d["declaration"], s["body"]))
 
     story.append(Spacer(1, 6 * mm))

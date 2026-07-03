@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>💬 {{ explanation.title }}</h2>
+<p class="lead">{{ explanation.summary }}</p>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header">Key facts</div>
+  <div class="card-body">
+    <ul class="mb-0 small">
+      {% for fact in explanation.facts %}<li class="text-break">{{ fact }}</li>{% endfor %}
+    </ul>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-6">
+    <div class="card h-100 border-success shadow-sm">
+      <div class="card-header bg-success text-white">This evidence proves</div>
+      <div class="card-body">
+        <ol class="small mb-0">
+          {% for item in explanation.proves %}<li>{{ item }}</li>{% endfor %}
+        </ol>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100 border-danger shadow-sm">
+      <div class="card-header bg-danger text-white">This evidence does not prove</div>
+      <div class="card-body">
+        <ol class="small mb-0">
+          {% for item in explanation.does_not_prove %}<li>{{ item }}</li>{% endfor %}
+        </ol>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if explanation.verification_hint %}
+<div class="alert alert-info small">
+  <strong>How to verify:</strong> {{ explanation.verification_hint }}
+</div>
+{% endif %}
+
+<a href="javascript:history.back()" class="btn btn-outline-secondary">Back</a>
+<a href="/dashboard/evidence-model" class="btn btn-outline-primary ms-2">Evidence Model</a>
+{% endblock %}

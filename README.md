@@ -79,6 +79,12 @@ blockchain-lab-Sepolia-POE-Enhance/
 │   │   ├── gas_study.py        #   Stage 13: standardised gas study CLI
 │   │   ├── gas_report.py       #   Stage 13: gas study Markdown/PDF reports
 │   │   ├── generate_gas_samples.py    # Stage 13: deterministic sample files
+│   │   ├── evidence_model.py   #   Stage 14: Evidence Model v1.0 (types, boundaries)
+│   │   ├── evidence_validator.py      # Stage 14: Evidence Schema v1.0 validation
+│   │   ├── validate_evidence.py       # Stage 14: validation CLI
+│   │   ├── verification_standard.py   # Stage 14: programmatic verification standard
+│   │   ├── evidence_explainer.py      # Stage 14: human-readable evidence explanations
+│   │   ├── explain_evidence.py        # Stage 14: explainer CLI alias
 │   │   ├── test_all.py         #   Full module test suite
 │   │   ├── test_stage6.py      #   Stage 6 test suite
 │   │   ├── test_stage7.py      #   Stage 7 test suite (IPFS)
@@ -223,6 +229,21 @@ python -m api.test_stage13_gas_api
 # Stage 13: Deploy & gas dashboard pages (46 test cases)
 python -m api.test_stage13_dashboard
 
+# Stage 14: Evidence model core (87 test cases)
+python -m proof_client.test_stage14_evidence_model
+
+# Stage 14: Evidence schema validator (84 test cases)
+python -m proof_client.test_stage14_evidence_validator
+
+# Stage 14: Verification standard (48 test cases)
+python -m proof_client.test_stage14_verification_standard
+
+# Stage 14: Evidence model API (46 test cases)
+python -m api.test_stage14_evidence_model_api
+
+# Stage 14: Evidence model dashboard pages (30 test cases)
+python -m api.test_stage14_dashboard
+
 # Include on-chain tests (requires Sepolia ETH, consumes gas)
 python -m proof_client.test_all --chain
 ```
@@ -244,6 +265,12 @@ python -m proof_client.test_all --chain
 | Stage 13 deployment API (`api.test_stage13_deployment_api`) | 46 |
 | Stage 13 gas API (`api.test_stage13_gas_api`) | 41 |
 | Stage 13 dashboard (`api.test_stage13_dashboard`) | 46 |
+| Stage 14 evidence model (`proof_client.test_stage14_evidence_model`) | 87 |
+| Stage 14 validator (`proof_client.test_stage14_evidence_validator`) | 84 |
+| Stage 14 verification standard (`proof_client.test_stage14_verification_standard`) | 48 |
+| Stage 14 API (`api.test_stage14_evidence_model_api`) | 46 |
+| Stage 14 dashboard (`api.test_stage14_dashboard`) | 30 |
+| **Total** | **1358** |
 
 ## Evidence Package (Stage 6)
 
@@ -607,6 +634,71 @@ Dashboard pages: `/dashboard/deploy`, `/dashboard/deployments`,
 broadcasting form has a mandatory confirm checkbox.
 
 📄 Full design: [docs/stage13_deployment_and_gas_study.md](docs/stage13_deployment_and_gas_study.md)
+
+## Evidence Model and Verification Standard (Stage 14)
+
+Stage 14 formalizes the evidence model used by the Proof-of-Existence system.
+It introduces **Evidence Model v1.0**, **Evidence Schema v1.0**,
+**Verification Standard v1.0**, a Proof Boundary Notice, a Threat Model, and
+a Trust Boundary — turning the project from a feature-rich pipeline into a
+documented, verifiable evidence standard.
+
+Stage 13 answers *what it costs* to put a proof on-chain; Stage 14 answers
+*what that proof means — and what it does not prove*.
+
+Every record now carries version metadata and a semantic evidence type
+(`single_file`, `ipfs`, `encrypted_ipfs`, `merkle_batch`, `merkle_proof`,
+`deployment`, `gas_study`, `evidence_package`). Records created before
+Stage 14 remain fully supported as legacy pre-v1.0 evidence.
+
+### Validate and Explain Evidence
+
+```bash
+cd python-client
+export PYTHONPATH=.
+
+# Validate any evidence JSON against Evidence Schema v1.0
+python -m proof_client.validate_evidence evidence/evidence_<hash8>.json
+
+# Translate evidence into plain language: what it proves / does not prove
+python -m proof_client.explain_evidence evidence/evidence_<hash8>.json
+```
+
+Every certificate now includes a **Proof Boundary Notice**:
+
+> This evidence proves that the recorded cryptographic hash was registered on
+> the specified blockchain network at or before the recorded block timestamp.
+> It does not by itself prove copyright ownership, legal authorship,
+> originality, or absence of infringement.
+
+### API & Dashboard
+
+```
+GET  /evidence-model                        evidence model summary
+GET  /evidence-model/schema                 field-level schema
+GET  /evidence-model/verification-standard  verification procedures
+GET  /evidence-model/proof-boundaries       per-type proof boundaries
+POST /evidence-model/validate               validate an evidence JSON body
+POST /evidence-model/explain                explain an evidence JSON body
+GET  /evidence-model/explain/{file_hash}    explain a stored record
+```
+
+Dashboard pages: `/dashboard/evidence-model`,
+`/dashboard/verification-standard`, and an "Explain Evidence" button on
+every evidence detail page.
+
+### Standards Documents
+
+| Document | Content |
+|---|---|
+| [docs/evidence_model_v1.md](docs/evidence_model_v1.md) | Evidence types, relationships, proof boundaries |
+| [docs/evidence_schema_v1.md](docs/evidence_schema_v1.md) | Field-level schema definitions |
+| [docs/verification_standard_v1.md](docs/verification_standard_v1.md) | Third-party verification procedures |
+| [docs/evidence_package_standard_v1.md](docs/evidence_package_standard_v1.md) | Package layout and manifest rules |
+| [docs/threat_model_v1.md](docs/threat_model_v1.md) | Threats mitigated / not mitigated |
+| [docs/trust_boundary_v1.md](docs/trust_boundary_v1.md) | Trusted / semi-trusted / untrusted components |
+
+📄 Full design: [docs/stage14_evidence_model_documentation.md](docs/stage14_evidence_model_documentation.md)
 
 ## FastAPI Evidence Service (Stage 10)
 

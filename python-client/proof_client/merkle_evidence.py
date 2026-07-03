@@ -55,6 +55,13 @@ class BatchEvidence:
 
     record_type: str = "merkle_batch"
     evidence_version: str = "1.0"
+
+    # Stage 14: Evidence Model v1.0 fields. record_type stays the
+    # storage-level type; evidence_type is the semantic classification.
+    evidence_model_version: str = "1.0"
+    schema_version: str = "1.0"
+    verification_standard_version: str = "1.0"
+    evidence_type: str = "merkle_batch"
     batch_id: str = ""
     batch_title: str = ""
     author: str = ""
@@ -213,6 +220,10 @@ def write_proof_json(
 
     proof_data = {
         "proof_type": "merkle_file_proof",
+        "evidence_type": "merkle_proof",
+        "evidence_model_version": "1.0",
+        "schema_version": "1.0",
+        "verification_standard_version": "1.0",
         "batch_id": batch_id,
         "file_name": leaf.file_name,
         "relative_path": leaf.relative_path,

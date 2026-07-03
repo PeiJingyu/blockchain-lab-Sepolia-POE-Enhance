@@ -26,6 +26,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from proof_client.config import ENCRYPTED_DIR, EVIDENCE_DIR, REPORTS_DIR, WORKS_DIR
+from proof_client.evidence_model import (
+    EVIDENCE_MODEL_VERSION,
+    PROOF_BOUNDARY_NOTICE,
+    SCHEMA_VERSION,
+    VERIFICATION_STANDARD_VERSION,
+    proof_boundary,
+)
 from proof_client.evidence_schema import EvidenceRecord
 from proof_client.evidence_store import load_evidence, list_all_evidence
 from proof_client.generate_report import generate_report as generate_md_report
@@ -109,6 +116,8 @@ python -m proof_client.verify_ipfs --cid {record.ipfs_cid} --expected-hash {reco
 | `reports/proof_report_{short}.pdf` | Human-readable PDF certificate |
 | `verification/verification_guide.md` | Step-by-step third-party verification guide |
 | `verification/verification_commands.txt` | Copy-pasteable verification commands |
+| `verification/verification_standard_summary.md` | Verification Standard v1.0 summary |
+| `verification/proof_boundary_notice.md` | What this evidence proves / does not prove |
 {enc_rows}{ipfs_rows}| `manifest.json` | SHA-256 checksums for all files |
 | `README.md` | This file |
 
@@ -212,6 +221,69 @@ def _write_ipfs_section(record: EvidenceRecord, ipfs_dir: Path) -> Path:
     return ipfs_dir
 
 
+def _write_standards_section(record: EvidenceRecord, ver_dir: Path) -> None:
+    """
+    Write the Stage 14 standards summaries into verification/ so a third
+    party can understand the evidence model without visiting the repository:
+
+      verification/proof_boundary_notice.md
+      verification/verification_standard_summary.md
+    """
+    ver_dir.mkdir(parents=True, exist_ok=True)
+    evidence_type = record.evidence_type or record.semantic_evidence_type
+    boundary = proof_boundary(evidence_type)
+
+    proves = "\n".join(f"- {p}" for p in boundary["proves"])
+    not_proves = "\n".join(f"- {p}" for p in boundary["does_not_prove"])
+
+    (ver_dir / "proof_boundary_notice.md").write_text(
+        f"""# Proof Boundary Notice
+
+> {PROOF_BOUNDARY_NOTICE}
+
+**Evidence type:** `{evidence_type}`
+
+## This evidence proves
+
+{proves}
+
+## This evidence does not prove
+
+{not_proves}
+""",
+        encoding="utf-8",
+    )
+
+    (ver_dir / "verification_standard_summary.md").write_text(
+        f"""# Verification Standard v{VERIFICATION_STANDARD_VERSION} — Summary
+
+This package follows **Evidence Model v{EVIDENCE_MODEL_VERSION}** and
+**Evidence Schema v{SCHEMA_VERSION}**.
+
+An independent verifier should:
+
+1. **Check package integrity** — every file must match its SHA-256 checksum
+   in `manifest.json`:
+   `python -m proof_client.verify_package <package.zip>`
+2. **Validate the evidence schema** —
+   `python -m proof_client.validate_evidence evidence/*.json`
+3. **Recompute the file hash** — `shasum -a 256 <file>` must equal the
+   `file_hash` in the evidence JSON.
+4. **Confirm the on-chain registration** — query `verify(fileHash)` on the
+   recorded contract address via any RPC node for the recorded `chain_id`,
+   or open the recorded explorer URL. Cross-check more than one source if
+   you do not trust a single RPC provider.
+5. **Read the explanation** —
+   `python -m proof_client.explain_evidence evidence/*.json`
+   prints what this evidence proves and what it does not prove.
+
+The full standard is published in the project repository under
+`docs/verification_standard_v1.md`.
+""",
+        encoding="utf-8",
+    )
+
+
 def _default_include_original(record: EvidenceRecord) -> bool:
     """Default policy: exclude the plaintext original for encrypted records.
 
@@ -301,6 +373,7 @@ def build_package(
     # ── verification/ ────────────────────────────────────────────
     ver_dir = pkg_dir / "verification"
     write_verification_guide(record, ver_dir)
+    _write_standards_section(record, ver_dir)
 
     # ── ipfs/ (only when the record carries a CID) ───────────────
     if record.has_ipfs:

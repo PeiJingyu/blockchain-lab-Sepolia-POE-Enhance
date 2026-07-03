@@ -85,6 +85,12 @@ class GasStudyRecord:
     file_hash: str = ""
     created_at_utc: str = field(default_factory=utc_now_iso)
 
+    # Stage 14: Evidence Model v1.0 fields.
+    evidence_model_version: str = "1.0"
+    schema_version: str = "1.0"
+    verification_standard_version: str = "1.0"
+    evidence_type: str = "gas_study"
+
     def to_dict(self) -> dict:
         return asdict(self)
 
@@ -413,6 +419,10 @@ def run_gas_study(
 
     study = {
         "study_id": study_id,
+        "evidence_type": "gas_study",
+        "evidence_model_version": "1.0",
+        "schema_version": "1.0",
+        "verification_standard_version": "1.0",
         "network_key": net_cfg.network_key,
         "network_display_name": net_cfg.display_name,
         "chain_id": net_cfg.chain_id,

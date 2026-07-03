@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>🧪 Verification Standard v{{ version }}</h2>
+<p class="text-muted">
+  How a third party independently verifies each evidence type. Every
+  procedure is designed to work from the evidence package alone, without
+  trusting this service.
+</p>
+
+{% for proc in procedures %}
+<div class="card shadow-sm mb-3">
+  <div class="card-header">
+    <code>{{ proc.evidence_type }}</code>
+  </div>
+  <div class="card-body">
+    <h6 class="text-muted">Inputs</h6>
+    <ul class="small">
+      {% for item in proc.inputs %}<li>{{ item }}</li>{% endfor %}
+    </ul>
+    <h6 class="text-muted">Steps</h6>
+    <ol class="small">
+      {% for step in proc.steps %}<li>{{ step }}</li>{% endfor %}
+    </ol>
+    <h6 class="text-muted">Tool</h6>
+    <pre class="bg-light border rounded p-2 small mb-0">{{ proc.tool }}</pre>
+  </div>
+</div>
+{% endfor %}
+
+<div class="alert alert-info small">
+  Offline checks (hashing, Merkle recomputation, manifest checksums) are
+  deterministic. On-chain confirmation depends on the RPC provider or block
+  explorer you query — cross-check more than one source if you do not trust
+  a single provider.
+</div>
+
+<a href="/dashboard/evidence-model" class="btn btn-outline-primary">← Evidence Model</a>
+<a href="/evidence-model/verification-standard" target="_blank"
+   class="btn btn-outline-secondary ms-2">JSON API</a>
+{% endblock %}

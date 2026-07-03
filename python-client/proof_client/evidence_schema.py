@@ -94,11 +94,26 @@ class EvidenceRecord:
     # ── Optional notes ──
     note: Optional[str] = None
 
+    # ── Stage 14: Evidence Model v1.0 fields ──
+    # evidence_type is the SEMANTIC classification (single_file / ipfs /
+    # encrypted_ipfs); it is derived from the storage flags at serialisation
+    # time when left empty, so records upgraded mid-workflow stay correct.
+    # Records loaded from pre-Stage-14 JSON keep whatever they carry ("" for
+    # evidence_type is filled in; missing version fields default to "1.0"
+    # because the underlying schema is unchanged and forward-compatible).
+    evidence_model_version: str = "1.0"
+    schema_version: str = "1.0"
+    verification_standard_version: str = "1.0"
+    evidence_type: str = ""
+
     # ── Serialisation ──
 
     def to_dict(self) -> dict:
         """Convert to a dict suitable for JSON serialisation."""
-        return asdict(self)
+        d = asdict(self)
+        if not d["evidence_type"]:
+            d["evidence_type"] = self.semantic_evidence_type
+        return d
 
     @classmethod
     def from_dict(cls, data: dict) -> "EvidenceRecord":
@@ -117,6 +132,15 @@ class EvidenceRecord:
         return datetime.fromtimestamp(
             self.timestamp, tz=timezone.utc
         ).strftime("%Y-%m-%d %H:%M:%S UTC")
+
+    @property
+    def semantic_evidence_type(self) -> str:
+        """Semantic evidence type derived from the storage flags (Stage 14)."""
+        if self.is_encrypted and self.encrypted_ipfs_cid:
+            return "encrypted_ipfs"
+        if self.ipfs_cid:
+            return "ipfs"
+        return "single_file"
 
     @property
     def has_ipfs(self) -> bool:

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>📐 Evidence Model v{{ model.evidence_model_version }}</h2>
+<p class="text-muted">
+  What "evidence" means in this system, which evidence types exist, and where
+  the proof boundary lies.
+</p>
+
+<div class="alert alert-warning" role="alert">
+  <strong>Proof Boundary Notice:</strong> {{ model.proof_boundary_notice }}
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <h6 class="text-muted">Evidence Model</h6>
+        <span class="fs-4 fw-bold">v{{ model.evidence_model_version }}</span>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <h6 class="text-muted">Evidence Schema</h6>
+        <span class="fs-4 fw-bold">v{{ model.schema_version }}</span>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <h6 class="text-muted">Verification Standard</h6>
+        <span class="fs-4 fw-bold">v{{ model.verification_standard_version }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h4>Evidence Types and Proof Boundaries</h4>
+<div class="accordion mb-4" id="typeAccordion">
+  {% for etype in model.supported_evidence_types %}
+  {% set boundary = proof_boundaries[etype] %}
+  <div class="accordion-item">
+    <h2 class="accordion-header">
+      <button class="accordion-button collapsed" type="button"
+              data-bs-toggle="collapse" data-bs-target="#type-{{ loop.index }}">
+        <code class="me-2">{{ etype }}</code> {{ titles[etype] }}
+      </button>
+    </h2>
+    <div id="type-{{ loop.index }}" class="accordion-collapse collapse"
+         data-bs-parent="#typeAccordion">
+      <div class="accordion-body">
+        <div class="row">
+          <div class="col-md-6">
+            <h6 class="text-success">✅ Proves</h6>
+            <ul class="small">
+              {% for item in boundary.proves %}<li>{{ item }}</li>{% endfor %}
+            </ul>
+          </div>
+          <div class="col-md-6">
+            <h6 class="text-danger">🚫 Does not prove</h6>
+            <ul class="small">
+              {% for item in boundary.does_not_prove %}<li>{{ item }}</li>{% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-6">
+    <div class="card h-100 border-success shadow-sm">
+      <div class="card-header bg-success text-white">What the system proves</div>
+      <div class="card-body">
+        <ul class="small mb-0">
+          {% for item in model.system_proves %}<li>{{ item }}</li>{% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100 border-danger shadow-sm">
+      <div class="card-header bg-danger text-white">What the system does not prove</div>
+      <div class="card-body">
+        <ul class="small mb-0">
+          {% for item in model.system_does_not_prove %}<li>{{ item }}</li>{% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<a href="/dashboard/verification-standard" class="btn btn-outline-primary">
+  Verification Standard →
+</a>
+<a href="/evidence-model" target="_blank" class="btn btn-outline-secondary ms-2">
+  JSON API
+</a>
+{% endblock %}

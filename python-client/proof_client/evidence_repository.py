@@ -96,6 +96,14 @@ _GAS_COLUMNS = (
     ("native_token_symbol", "TEXT DEFAULT ''"),
 )
 
+# Stage 14 evidence model columns (migrated in on existing databases).
+_MODEL_COLUMNS = (
+    ("evidence_model_version", "TEXT DEFAULT '1.0'"),
+    ("schema_version", "TEXT DEFAULT '1.0'"),
+    ("verification_standard_version", "TEXT DEFAULT '1.0'"),
+    ("evidence_type", "TEXT DEFAULT ''"),
+)
+
 
 def ensure_column(
     conn: sqlite3.Connection,
@@ -118,9 +126,10 @@ def ensure_column(
 
 
 def _migrate(conn: sqlite3.Connection) -> None:
-    """Add any columns missing from a pre-Stage-7/8/12/13 database."""
+    """Add any columns missing from a pre-Stage-7/8/12/13/14 database."""
     for col, col_def in (
-        *_IPFS_COLUMNS, *_ENCRYPTION_COLUMNS, *_NETWORK_COLUMNS, *_GAS_COLUMNS
+        *_IPFS_COLUMNS, *_ENCRYPTION_COLUMNS, *_NETWORK_COLUMNS,
+        *_GAS_COLUMNS, *_MODEL_COLUMNS,
     ):
         ensure_column(conn, "evidence", col, col_def)
 
@@ -267,8 +276,10 @@ _BATCH_GAS_COLUMNS = (
 
 
 def _migrate_batch(conn: sqlite3.Connection) -> None:
-    """Add Stage 12/13 columns to batch_evidence_records if missing."""
-    for col, col_def in (*_BATCH_NETWORK_COLUMNS, *_BATCH_GAS_COLUMNS):
+    """Add Stage 12/13/14 columns to batch_evidence_records if missing."""
+    for col, col_def in (
+        *_BATCH_NETWORK_COLUMNS, *_BATCH_GAS_COLUMNS, *_MODEL_COLUMNS
+    ):
         ensure_column(conn, "batch_evidence_records", col, col_def)
 
 
@@ -306,9 +317,11 @@ def insert_batch_evidence(evidence: dict, db_path: Path | None = None) -> int:
                 explorer_url, batch_evidence_json, created_at_utc,
                 network_key, explorer_base_url,
                 gas_used, effective_gas_price_wei, total_fee_wei, total_fee_eth,
-                cost_per_file_wei, cost_per_file_eth, native_token_symbol
+                cost_per_file_wei, cost_per_file_eth, native_token_symbol,
+                evidence_model_version, schema_version,
+                verification_standard_version, evidence_type
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                      ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                      ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 evidence.get("batch_id", ""),
@@ -337,6 +350,10 @@ def insert_batch_evidence(evidence: dict, db_path: Path | None = None) -> int:
                 evidence.get("cost_per_file_wei", 0),
                 evidence.get("cost_per_file_eth", ""),
                 evidence.get("native_token_symbol", ""),
+                evidence.get("evidence_model_version", "1.0"),
+                evidence.get("schema_version", "1.0"),
+                evidence.get("verification_standard_version", "1.0"),
+                evidence.get("evidence_type", "merkle_batch"),
             ),
         )
         conn.commit()

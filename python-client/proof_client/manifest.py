@@ -44,6 +44,11 @@ def build_manifest(package_dir: Path) -> dict:
         "package_version": "1.0",
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "package_type": "ProofOfExistenceEvidencePackage",
+        # Stage 14: Evidence Model v1.0 fields.
+        "evidence_type": "evidence_package",
+        "evidence_model_version": "1.0",
+        "schema_version": "1.0",
+        "verification_standard_version": "1.0",
         "files": files,
     }
 
