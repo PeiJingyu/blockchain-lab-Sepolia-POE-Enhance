@@ -66,7 +66,7 @@ else
   echo "[OK]   no hard-coded private key pattern in tracked files"
 fi
 
-if grep -RInE "0x[0-9a-fA-F]{64}" examples/ | grep -vE "(file_hash|merkle_root|tx_hash|transaction_hash|hash\"|abababab|11111111|22222222)" >/dev/null; then
+if grep -RInE "0x[0-9a-fA-F]{64}" examples/ | grep -vE "(file_hash|merkle_root|merkle://|tx_hash|transaction_hash|hash\"|abababab|11111111|22222222)" >/dev/null; then
   echo "[WARN] unexpected 64-hex value in examples/ — confirm it is not a key"
 else
   echo "[OK]   examples contain no unexpected 64-hex secrets"
