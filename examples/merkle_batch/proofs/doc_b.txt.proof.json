@@ -1,0 +1,29 @@
+{
+  "proof_type": "merkle_file_proof",
+  "evidence_type": "merkle_proof",
+  "evidence_model_version": "1.0",
+  "schema_version": "1.0",
+  "verification_standard_version": "1.0",
+  "batch_id": "batch_example_0001",
+  "file_name": "doc_b.txt",
+  "relative_path": "doc_b.txt",
+  "file_hash": "0x9de33de00b3367b1075fd9e2f7530c2503f99600c5cc671257b4cab43258bdb3",
+  "merkle_root": "0xf2df7113328680269b8329f4712fb2fb0e58fa5c92d5a2f20b4b6477ed812dab",
+  "leaf_index": 1,
+  "proof": [
+    {
+      "position": "left",
+      "hash": "0x464934012edbde9a52dfdec9c8ea90c50b550303f1abdd477ef84acbfa3d3a8b"
+    },
+    {
+      "position": "right",
+      "hash": "0x88f309d4af6954d273a2eec7c9ffd891ad106310ba3a8639abe67dd256c2fd7e"
+    }
+  ],
+  "network": "Ethereum Sepolia",
+  "network_key": "sepolia",
+  "chain_id": 11155111,
+  "contract_address": "0x0000000000000000000000000000000000000001",
+  "transaction_hash": "0xabababababababababababababababababababababababababababababababab",
+  "explorer_url": "https://sepolia.etherscan.io/tx/0xabababababababababababababababababababababababababababababababab"
+}

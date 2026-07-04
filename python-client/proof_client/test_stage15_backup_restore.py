@@ -144,7 +144,8 @@ def test_create_backup():
         with zipfile.ZipFile(zip_path) as zf:
             manifest = json.loads(zf.read(MANIFEST_NAME))
         check("T13 manifest backup_version", manifest["backup_version"] == "1.0")
-        check("T14 manifest app_version", manifest["app_version"] == "0.15.0")
+        from proof_client.version import APP_VERSION
+        check("T14 manifest app_version", manifest["app_version"] == APP_VERSION)
         check("T15 manifest has created_at_utc", "created_at_utc" in manifest)
         check("T16 manifest lists included dirs",
               "evidence" in manifest["included_dirs"]

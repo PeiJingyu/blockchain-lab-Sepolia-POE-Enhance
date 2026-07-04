@@ -8,6 +8,10 @@ Three variants:
 
 Security: the encryption ``password`` is accepted as a form field but is never
 written to logs and never returned in the response.
+
+Stage 16 hardening: every endpoint here broadcasts a signed transaction and
+therefore requires ``confirm=true`` (form field), mirroring the deployment
+endpoint's confirmation guard.
 """
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
@@ -15,6 +19,16 @@ from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from api import services
 
 router = APIRouter()
+
+_CONFIRM_MESSAGE = (
+    "On-chain registration broadcasts a signed transaction from your "
+    "configured wallet. Set confirm=true to proceed."
+)
+
+
+def _require_confirm(confirm: bool):
+    if not confirm:
+        raise HTTPException(status_code=400, detail=_CONFIRM_MESSAGE)
 
 
 def _save_or_400(file: UploadFile):
@@ -33,8 +47,10 @@ def register_file_api(
     author: str = Form(""),
     description: str = Form(""),
     network: str = Form(""),
+    confirm: bool = Form(False),
 ):
-    """Register a file's hash on-chain (no off-chain upload)."""
+    """Register a file's hash on-chain (no off-chain upload). Requires confirm=true."""
+    _require_confirm(confirm)
     saved_path = _save_or_400(file)
     return services.register_file_workflow(
         file_path=saved_path,
@@ -55,8 +71,13 @@ def register_file_ipfs_api(
     description: str = Form(""),
     ipfs_provider: str = Form("mock"),
     network: str = Form(""),
+    confirm: bool = Form(False),
 ):
-    """Upload the plaintext file to IPFS, then register ipfs://<cid> on-chain."""
+    """Upload the plaintext file to IPFS, then register ipfs://<cid> on-chain.
+
+    Requires confirm=true.
+    """
+    _require_confirm(confirm)
     saved_path = _save_or_400(file)
     return services.register_file_workflow(
         file_path=saved_path,
@@ -79,8 +100,13 @@ def register_file_encrypted_ipfs_api(
     description: str = Form(""),
     ipfs_provider: str = Form("mock"),
     network: str = Form(""),
+    confirm: bool = Form(False),
 ):
-    """Encrypt the file locally, upload only the ciphertext to IPFS, register."""
+    """Encrypt the file locally, upload only the ciphertext to IPFS, register.
+
+    Requires confirm=true.
+    """
+    _require_confirm(confirm)
     if not password:
         raise HTTPException(status_code=400, detail="Password must not be empty")
     saved_path = _save_or_400(file)

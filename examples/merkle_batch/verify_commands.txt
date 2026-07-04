@@ -1,0 +1,18 @@
+# Verify the Merkle batch example
+# (run from python-client with the virtualenv active)
+
+# 1. Validate the batch evidence and one per-file proof
+PYTHONPATH=. python -m proof_client.validate_evidence \
+    ../examples/merkle_batch/batch_evidence.example.json \
+    ../examples/merkle_batch/proofs/doc_a.txt.proof.json
+
+# 2. Verify a per-file Merkle proof against the file itself.
+#    The proof path and Merkle root are REAL (recomputable from files/);
+#    only the on-chain transaction fields are mock.
+PYTHONPATH=. python -m proof_client.verify_merkle_proof \
+    --file  ../examples/merkle_batch/files/doc_a.txt \
+    --proof ../examples/merkle_batch/proofs/doc_a.txt.proof.json
+
+# NOTE: do not pass --chain for this example — the on-chain root check would
+# fail because the transaction hash is a mock value that never existed on
+# any network.

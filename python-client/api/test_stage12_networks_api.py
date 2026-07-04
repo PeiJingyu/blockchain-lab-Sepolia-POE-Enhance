@@ -216,7 +216,7 @@ def test_register_with_network():
     r = client.post(
         "/register/file",
         files=_upload("stage12_reg.txt", content),
-        data={"network": "sepolia"},
+        data={"network": "sepolia", "confirm": "true"},
     )
     check("T34 POST /register/file?network=sepolia → 200", r.status_code == 200, str(r.status_code))
     j = r.json()
@@ -228,6 +228,7 @@ def test_register_with_network():
     r2 = client.post(
         "/register/file",
         files=_upload("stage12_reg2.txt", content2),
+        data={"confirm": "true"},
     )
     check("T37 POST /register/file no network → 200", r2.status_code == 200, str(r2.status_code))
 
@@ -236,7 +237,7 @@ def test_register_with_network():
     r3 = client.post(
         "/register/file/ipfs",
         files=_upload("stage12_ipfs.txt", content3),
-        data={"network": "sepolia", "ipfs_provider": "mock"},
+        data={"network": "sepolia", "ipfs_provider": "mock", "confirm": "true"},
     )
     check("T38 POST /register/file/ipfs with network → 200", r3.status_code == 200, str(r3.status_code))
 
@@ -245,7 +246,7 @@ def test_register_with_network():
     r4 = client.post(
         "/register/file/encrypted-ipfs",
         files=_upload("stage12_enc.txt", content4),
-        data={"network": "sepolia", "ipfs_provider": "mock", "password": "testpass123"},
+        data={"network": "sepolia", "ipfs_provider": "mock", "password": "testpass123", "confirm": "true"},
     )
     check("T39 POST /register/file/encrypted-ipfs with network → 200", r4.status_code == 200, str(r4.status_code))
 

@@ -239,7 +239,7 @@ def test_register_form():
     r = client.post(
         "/dashboard/register",
         files=_upload("reg_normal.txt", content),
-        data={"title": "My Work", "author": "Bob", "description": "desc", "mode": "normal"},
+        data={"title": "My Work", "author": "Bob", "description": "desc", "mode": "normal", "confirm": "1"},
     )
     check("T24 POST /dashboard/register normal → 200", r.status_code == 200)
     check("T25 register result page is HTML", "text/html" in r.headers.get("content-type", ""))
@@ -250,7 +250,7 @@ def test_register_form():
     r2 = client.post(
         "/dashboard/register",
         files=_upload("reg_ipfs.txt", content2),
-        data={"mode": "ipfs"},
+        data={"mode": "ipfs", "confirm": "1"},
     )
     check("T27 POST /dashboard/register ipfs → 200", r2.status_code == 200)
 
@@ -259,7 +259,7 @@ def test_register_form():
     r3 = client.post(
         "/dashboard/register",
         files=_upload("reg_enc.txt", content3),
-        data={"mode": "encrypted_ipfs", "password": "s3cr3t"},
+        data={"mode": "encrypted_ipfs", "password": "s3cr3t", "confirm": "1"},
     )
     check("T28 POST /dashboard/register encrypted_ipfs → 200", r3.status_code == 200)
     check("T29 password not in response HTML", "s3cr3t" not in r3.text)
@@ -268,7 +268,7 @@ def test_register_form():
     r_bad = client.post(
         "/dashboard/register",
         files=_upload("bad.txt", b"bad"),
-        data={"mode": "invalid_mode"},
+        data={"mode": "invalid_mode", "confirm": "1"},
     )
     check("T30 invalid mode returns error page", "error" in r_bad.text.lower() or r_bad.status_code in (200, 400))
 
@@ -276,7 +276,7 @@ def test_register_form():
     r_nopw = client.post(
         "/dashboard/register",
         files=_upload("nopw.txt", b"no password"),
-        data={"mode": "encrypted_ipfs", "password": ""},
+        data={"mode": "encrypted_ipfs", "password": "", "confirm": "1"},
     )
     check("T31 encrypted_ipfs without password → error message",
           "password" in r_nopw.text.lower() or r_nopw.status_code in (200, 400))
@@ -297,7 +297,7 @@ def test_verify_form():
 
     content = b"verify dashboard test " + b"V"
     client.post("/dashboard/register", files=_upload("verify_dash.txt", content),
-                data={"mode": "normal"})
+                data={"mode": "normal", "confirm": "1"})
 
     _install_verify_mock(registered=True)
     r = client.post("/dashboard/verify", files=_upload("verify_dash.txt", content))
@@ -485,7 +485,7 @@ def test_result_quality():
     r = client.post(
         "/dashboard/register",
         files=_upload("quality.txt", content),
-        data={"mode": "normal", "title": "Quality Test"},
+        data={"mode": "normal", "title": "Quality Test", "confirm": "1"},
     )
     html = r.text
     expected_hash = _sha256(content)

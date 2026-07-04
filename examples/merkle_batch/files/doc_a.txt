@@ -1,0 +1,1 @@
+Example document A for the Merkle batch example.

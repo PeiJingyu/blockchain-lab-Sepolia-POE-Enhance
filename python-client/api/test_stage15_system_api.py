@@ -31,6 +31,7 @@ os.environ["POE_APP_HOME"] = _TMP.name
 
 from fastapi.testclient import TestClient  # noqa: E402
 from api.main import app  # noqa: E402
+from proof_client.version import APP_VERSION  # noqa: E402
 
 client = TestClient(app)
 
@@ -79,7 +80,7 @@ def test_status():
     check("T01 returns 200", r.status_code == 200)
     j = r.json()
     check("T02 status ok", j.get("status") == "ok")
-    check("T03 app_version is 0.15.0", j.get("app_version") == "0.15.0")
+    check("T03 app_version matches version.py", j.get("app_version") == APP_VERSION)
     check("T04 evidence_model_version is 1.0",
           j.get("evidence_model_version") == "1.0")
     check("T05 schema_version is 1.0", j.get("schema_version") == "1.0")
@@ -102,7 +103,7 @@ def test_version():
     r = client.get("/system/version")
     check("T11 returns 200", r.status_code == 200)
     j = r.json()
-    check("T12 app_version 0.15.0", j.get("app_version") == "0.15.0")
+    check("T12 app_version matches version.py", j.get("app_version") == APP_VERSION)
     check("T13 app_name present",
           j.get("app_name") == "Proof-of-Existence Local Evidence App")
     check("T14 verification_standard_version 1.0",
@@ -173,7 +174,7 @@ def test_backup_lifecycle():
           str(j.get("backup_name", "")).startswith("poe_backup_"))
     check("T27 returns file_count", j.get("file_count", 0) > 0)
     check("T28 returns manifest with app_version",
-          j.get("manifest", {}).get("app_version") == "0.15.0")
+          j.get("manifest", {}).get("app_version") == APP_VERSION)
     _backup_name = j["backup_name"]
 
     r = client.get("/system/backups")

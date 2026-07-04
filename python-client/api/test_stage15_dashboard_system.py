@@ -26,6 +26,7 @@ os.environ["POE_APP_HOME"] = _TMP.name
 
 from fastapi.testclient import TestClient  # noqa: E402
 from api.main import app  # noqa: E402
+from proof_client.version import APP_VERSION  # noqa: E402
 
 client = TestClient(app)
 
@@ -73,7 +74,7 @@ def test_system_page():
     r = client.get("/dashboard/system")
     check("T01 page returns 200", r.status_code == 200)
     check("T02 renders HTML", "text/html" in r.headers["content-type"])
-    check("T03 shows app version", "v0.15.0" in r.text)
+    check("T03 shows app version", f"v{APP_VERSION}" in r.text)
     check("T04 shows evidence model version", "Evidence Model v1.0" in r.text)
     check("T05 shows app home", _TMP.name in r.text)
     check("T06 shows SQLite status",
@@ -165,7 +166,7 @@ def test_about_page():
     check("T36 page returns 200", r.status_code == 200)
     check("T37 shows project name",
           "Proof-of-Existence Local Evidence App" in r.text)
-    check("T38 shows version", "v0.15.0" in r.text)
+    check("T38 shows version", f"v{APP_VERSION}" in r.text)
     check("T39 shows evidence model", "Evidence Model v1.0" in r.text)
     check("T40 shows verification standard",
           "Verification Standard v1.0" in r.text)

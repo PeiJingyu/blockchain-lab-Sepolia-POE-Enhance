@@ -1,0 +1,2 @@
+This is an example file for the proof-of-existence evidence system.
+Its SHA-256 hash is registered in the example evidence JSON.

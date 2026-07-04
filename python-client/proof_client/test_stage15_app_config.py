@@ -67,7 +67,7 @@ def test_defaults():
             cfg = default_local_config()
             check("T01 app_version matches version.py",
                   cfg["app_version"] == APP_VERSION)
-            check("T02 app_version is 0.15.0", cfg["app_version"] == "0.15.0")
+            check("T02 app_version is current release", cfg["app_version"] == APP_VERSION)
             check("T03 dashboard host is loopback",
                   cfg["dashboard_host"] == "127.0.0.1")
             check("T04 dashboard port is 8000", cfg["dashboard_port"] == 8000)
@@ -161,9 +161,11 @@ def test_init_app():
                   not missing, f"missing: {missing}" if missing else "")
             check("T24 creates local_config.json",
                   get_local_config_path().is_file())
+            from proof_client.version import APP_VERSION
+
             cfg = json.loads(get_local_config_path().read_text())
             check("T25 generated config has app_version",
-                  cfg.get("app_version") == "0.15.0")
+                  cfg.get("app_version") == APP_VERSION)
 
             # second run keeps the existing config
             cfg["dashboard_port"] = 8555

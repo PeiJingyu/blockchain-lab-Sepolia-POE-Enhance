@@ -1,0 +1,23 @@
+{
+  "record_type": "contract_deployment",
+  "contract_name": "ProofOfExistence",
+  "evidence_model_version": "1.0",
+  "schema_version": "1.0",
+  "verification_standard_version": "1.0",
+  "evidence_type": "deployment",
+  "network_key": "sepolia",
+  "network_display_name": "Ethereum Sepolia",
+  "chain_id": 11155111,
+  "contract_address": "0x0000000000000000000000000000000000000001",
+  "deployer_address": "0x000000000000000000000000000000000000dEaD",
+  "transaction_hash": "0xabababababababababababababababababababababababababababababababab",
+  "block_number": 1234560,
+  "block_timestamp": 1767225500,
+  "gas_used": 520000,
+  "effective_gas_price_wei": 1500000000,
+  "deployment_fee_wei": 780000000000000,
+  "deployment_fee_eth": "0.0007800000",
+  "explorer_url": "https://sepolia.etherscan.io/tx/0xabababababababababababababababababababababababababababababababab",
+  "artifact_path": "contracts/out/ProofOfExistence.sol/ProofOfExistence.json",
+  "created_at_utc": "2026-07-04T00:00:00Z"
+}

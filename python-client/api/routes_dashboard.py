@@ -121,7 +121,15 @@ async def register_submit(
     mode: str = Form("normal"),
     password: str = Form(""),
     network: str = Form(""),
+    confirm: str = Form(""),
 ):
+    if not confirm:
+        return _error(
+            request,
+            "Registration broadcasts a signed transaction from your configured "
+            "wallet. Tick the confirmation checkbox to proceed.",
+            title="Confirmation Required",
+        )
     try:
         saved = _save(file)
         net_key = network or None

@@ -1,0 +1,14 @@
+# Verify the single-file example evidence
+# (run from python-client with the virtualenv active)
+
+# 1. Recompute the file hash — must match "file_hash" in evidence.example.json
+PYTHONPATH=. python -m proof_client.hash_file ../examples/single_file/sample.txt
+
+# 2. Validate the evidence JSON against Evidence Schema v1.0
+PYTHONPATH=. python -m proof_client.validate_evidence ../examples/single_file/evidence.example.json
+
+# 3. Explain what this evidence does and does not prove
+PYTHONPATH=. python -m proof_client.explain_evidence ../examples/single_file/evidence.example.json
+
+# NOTE: on-chain verification (verify_file) would fail for this example —
+# the transaction hash is a mock value that never existed on any network.

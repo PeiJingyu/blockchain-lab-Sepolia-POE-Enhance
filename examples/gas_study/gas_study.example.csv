@@ -1,0 +1,4 @@
+workflow,file_count,gas_used,effective_gas_price_wei,total_fee_eth,cost_per_file_eth
+single_file,1,25500,1500000000,0.0000382500,0.0000382500
+ipfs,1,25800,1500000000,0.0000387000,0.0000387000
+merkle_batch,3,26000,1500000000,0.0000390000,0.0000130000

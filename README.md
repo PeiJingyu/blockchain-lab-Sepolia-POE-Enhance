@@ -1,28 +1,71 @@
-# Blockchain Lab — Proof of Existence (Sepolia Enhanced)
+# Blockchain Proof-of-Existence Evidence System
 
-> 🎓 **Learning project** — A blockchain proof-of-existence prototype for learning
-> Solidity + Python + Web3 development.
->
-> ⚠️ This is not a production copyright registration product; it is intended for
-> technical learning and as a teaching reference.
+**Version 0.16.0 — v1 Release Candidate Preparation**
 
-## Overview
+> 🎓 **Learning project** — a local-first blockchain proof-of-existence
+> evidence system, built stage by stage as a Solidity + Python + Web3
+> engineering exercise. Not a production copyright registration product.
 
-This project implements a **Proof of Existence** system on the Ethereum Sepolia
-testnet:
+## What This Project Does
 
-1. Compute the SHA-256 hash of a file
-2. Submit the hash to a smart contract
-3. Use the blockchain's immutability to prove the file existed at a specific point in time
+Compute a file's SHA-256 hash, register it on an Ethereum network
+(Sepolia / Base Sepolia / local Anvil), and manage the resulting
+**evidence**: versioned JSON records, PDF certificates, portable evidence
+packages, IPFS and encrypted-IPFS copies, Merkle batches with per-file
+proofs, deployment records and gas studies — all runnable as a packaged
+local app (`poe-app`) with a web dashboard.
+
+## What It Proves and Does Not Prove
+
+An evidence record proves that a specific **hash** was registered on a
+specific chain at a specific time by a specific address. It does **not**
+prove legal authorship, copyright ownership, originality, or absence of
+infringement. Details: [docs/evidence_model_v1.md](docs/evidence_model_v1.md)
+and [docs/verification_standard_v1.md](docs/verification_standard_v1.md).
+
+## Quick Start
+
+```bash
+cd python-client
+python -m venv .venv && source .venv/bin/activate
+pip install -e .
+poe-app init
+poe-app doctor
+poe-app run
+```
+
+Then open <http://127.0.0.1:8000/> (dashboard) and
+<http://127.0.0.1:8000/docs> (API docs).
+More: [QUICKSTART.md](QUICKSTART.md) · [INSTALL.md](INSTALL.md)
+
+> **Local-only Notice:** This application is designed for local use on
+> 127.0.0.1. Do not expose it directly to the public internet without
+> adding authentication, authorization, and additional security controls.
+> See [SECURITY.md](SECURITY.md).
+
+## Documentation
+
+| Document | Purpose |
+|----------|---------|
+| [QUICKSTART.md](QUICKSTART.md) | Fastest path to a running system |
+| [INSTALL.md](INSTALL.md) | Full installation + troubleshooting |
+| [SECURITY.md](SECURITY.md) | Trust model, key handling, boundaries |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Layers, data flow, design principles |
+| [CHANGELOG.md](CHANGELOG.md) | Release history |
+| [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) | Release gate |
+| [ROADMAP.md](ROADMAP.md) | v1.0 line and post-v1.0 ideas |
+| [docs/v1_scope.md](docs/v1_scope.md) | Frozen v1.0 feature boundary |
+| [examples/](examples/README.md) | Schema-validated example evidence |
 
 ### Tech Stack
 
 | Layer | Technology | Purpose |
 |-------|------------|---------|
 | Smart contract | Solidity 0.8.24 / Foundry | ProofOfExistence contract |
-| Client | Python 3.12+ / web3.py | File registration, verification, evidence management |
+| Client | Python 3.11+ / web3.py | File registration, verification, evidence management |
+| Service | FastAPI + Jinja2 | Local API + web dashboard |
 | Concepts | C++ | Blockchain fundamentals and data structures |
-| Testnet | Ethereum Sepolia | On-chain deployment and interaction |
+| Networks | Sepolia, Base Sepolia, Anvil | Testnet/local deployment and interaction |
 
 ## Project Structure
 
@@ -276,6 +319,27 @@ python -m api.test_stage15_system_api
 # Stage 15: Dashboard system pages (47 test cases)
 python -m api.test_stage15_dashboard_system
 
+# Stage 16: Release metadata & examples (60 test cases)
+python -m proof_client.test_stage16_release_metadata
+
+# Stage 16: Backup/restore hardening (44 test cases)
+python -m proof_client.test_stage16_backup_restore_hardening
+
+# Stage 16: Automated security review (28 test cases)
+python -m proof_client.test_stage16_security_review
+
+# Stage 16: API release hardening (50 test cases)
+python -m api.test_stage16_api_hardening
+
+# Stage 16: Dashboard release hardening (46 test cases)
+python -m api.test_stage16_dashboard_hardening
+
+# Or run every suite in one command:
+../scripts/run_all_tests.sh
+
+# Fast critical-path check:
+../scripts/smoke_test.sh
+
 # Include on-chain tests (requires Sepolia ETH, consumes gas)
 python -m proof_client.test_all --chain
 ```
@@ -309,7 +373,12 @@ python -m proof_client.test_all --chain
 | Stage 15 CLI (`proof_client.test_stage15_app_cli`) | 51 |
 | Stage 15 system API (`api.test_stage15_system_api`) | 56 |
 | Stage 15 dashboard system (`api.test_stage15_dashboard_system`) | 47 |
-| **Total** | **1665** |
+| Stage 16 release metadata (`proof_client.test_stage16_release_metadata`) | 60 |
+| Stage 16 backup hardening (`proof_client.test_stage16_backup_restore_hardening`) | 44 |
+| Stage 16 security review (`proof_client.test_stage16_security_review`) | 28 |
+| Stage 16 API hardening (`api.test_stage16_api_hardening`) | 50 |
+| Stage 16 dashboard hardening (`api.test_stage16_dashboard_hardening`) | 46 |
+| **Total** | **1893** |
 
 ## Evidence Package (Stage 6)
 
@@ -798,6 +867,39 @@ secrets shown as configured yes/no), `/dashboard/backup`,
 
 📄 Full design: [docs/stage15_local_application_packaging.md](docs/stage15_local_application_packaging.md)
 
+## Stage 16 — v1.0 Release Candidate Preparation
+
+Stage 16 prepares the project for a v1.0 release candidate. It focuses on
+release hardening, documentation consolidation, security review,
+installation verification, example evidence packages, smoke tests, and
+release readiness checks.
+
+This stage does not add new proof mechanisms. Instead, it ensures that the
+system can be installed, tested, explained, backed up, and released
+consistently.
+
+Highlights:
+
+- **Scope freeze** — [docs/v1_scope.md](docs/v1_scope.md) fixes what v1.0
+  does and does not include.
+- **Release docs** — CHANGELOG, RELEASE_CHECKLIST, SECURITY, INSTALL,
+  QUICKSTART, ARCHITECTURE, ROADMAP at the repository root.
+- **Examples** — `examples/` holds one schema-validated artifact per
+  evidence type (the Merkle example is genuinely recomputable), with no
+  secrets.
+- **Release scripts** — `scripts/run_all_tests.sh`,
+  `scripts/smoke_test.sh`, `scripts/check_release_ready.sh`,
+  `scripts/check_versions.py`.
+- **Hardening** — registration endpoints and the dashboard register form
+  now require explicit confirmation before broadcasting a transaction;
+  backup/restore, API and dashboard gained release-grade test suites
+  (228 new checks).
+- **Reviews** — [security review](docs/security_review_v0.16.0.md),
+  [evidence model consistency review](docs/evidence_model_consistency_review.md),
+  [install verification](docs/install_verification_v0.16.0.md).
+
+📄 Full design: [docs/stage16_release_hardening.md](docs/stage16_release_hardening.md)
+
 ## FastAPI Evidence Service (Stage 10)
 
 Stage 10 exposes the Proof-of-Existence toolkit as a local **FastAPI** service.
@@ -860,6 +962,8 @@ forge script --broadcast --rpc-url $SEPOLIA_RPC_URL \
 
 ## Security
 
+Full policy: [SECURITY.md](SECURITY.md)
+
 > **⚠️ Important:** The `.env` files contain sensitive information and are excluded
 > from version control via `.gitignore`.
 
@@ -867,6 +971,9 @@ forge script --broadcast --rpc-url $SEPOLIA_RPC_URL \
 - **Never commit** an RPC URL containing an API Key
 - Use `.env.example` as a template and create `.env` locally
 - Use a dedicated test wallet isolated from your main wallet
+- Keep the app on `127.0.0.1`; it has no authentication
+- Backups never contain `.env`, keys, or passwords; restore requires
+  `--confirm`; all transaction-broadcasting operations require confirmation
 
 ## Use Cases
 

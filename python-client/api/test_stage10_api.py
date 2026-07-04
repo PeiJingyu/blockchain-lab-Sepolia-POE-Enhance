@@ -201,7 +201,7 @@ def test_register():
     r = client.post(
         "/register/file",
         files=_upload("reg_plain.txt", content),
-        data={"title": "My Paper", "author": "Alice", "description": "a test"},
+        data={"title": "My Paper", "author": "Alice", "description": "a test", "confirm": "true"},
     )
     j = r.json()
     check("T17 POST /register/file → 200", r.status_code == 200, str(r.status_code))
@@ -221,7 +221,7 @@ def test_register():
     r = client.post(
         "/register/file/ipfs",
         files=_upload("reg_ipfs.txt", content2),
-        data={"ipfs_provider": "mock"},
+        data={"ipfs_provider": "mock", "confirm": "true"},
     )
     j = r.json()
     check("T25 POST /register/file/ipfs → 200", r.status_code == 200, str(r.status_code))
@@ -243,7 +243,7 @@ def test_verify():
 
     _install_register_mock()
     content = b"verify me content " + b"C"
-    client.post("/register/file", files=_upload("verify_me.txt", content))
+    client.post("/register/file", files=_upload("verify_me.txt", content), data={"confirm": "true"})
 
     _install_verify_mock(registered=True)
     r = client.post("/verify/file", files=_upload("verify_me.txt", content))
@@ -456,7 +456,7 @@ def test_packages():
     # Export a real registered record
     _install_register_mock()
     content = b"package me content " + b"P"
-    reg = client.post("/register/file", files=_upload("pkg_me.txt", content)).json()
+    reg = client.post("/register/file", files=_upload("pkg_me.txt", content), data={"confirm": "true"}).json()
     r = client.post("/packages/export", data={"file_hash": reg["file_hash"]})
     j = r.json()
     check("T63 POST /packages/export → 200", r.status_code == 200, str(r.status_code))
@@ -501,7 +501,7 @@ def test_security():
     r = client.post(
         "/register/file/encrypted-ipfs",
         files=_upload("secret.txt", content),
-        data={"password": password, "ipfs_provider": "mock"},
+        data={"password": password, "ipfs_provider": "mock", "confirm": "true"},
     )
     body = r.text
     j = r.json()
@@ -515,7 +515,7 @@ def test_security():
     r = client.post(
         "/register/file/encrypted-ipfs",
         files=_upload("secret2.txt", b"x"),
-        data={"password": "", "ipfs_provider": "mock"},
+        data={"password": "", "ipfs_provider": "mock", "confirm": "true"},
     )
     check("T78 empty password → 400/422", r.status_code in (400, 422))
 
