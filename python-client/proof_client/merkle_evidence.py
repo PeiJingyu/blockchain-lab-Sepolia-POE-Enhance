@@ -211,12 +211,17 @@ def write_proof_json(
     net_contract = evidence.contract_address if evidence else CONTRACT_ADDRESS
     net_key = evidence.network_key if evidence else ""
     net_explorer_base = evidence.explorer_base_url if evidence else ""
-    if evidence and evidence.explorer_url:
-        explorer_url = evidence.explorer_url
-    elif tx_hash:
-        # build from explorer_base_url if available
-        if net_explorer_base:
+    if evidence is not None:
+        # Trust the batch's network: no explorer configured → no URL,
+        # never another network's explorer (e.g. Sepolia link for Anvil).
+        if evidence.explorer_url:
+            explorer_url = evidence.explorer_url
+        elif tx_hash and net_explorer_base:
             explorer_url = f"{net_explorer_base.rstrip('/')}/tx/{tx_hash}"
+        else:
+            explorer_url = ""
+    elif tx_hash and net_explorer_base:
+        explorer_url = f"{net_explorer_base.rstrip('/')}/tx/{tx_hash}"
 
     proof_data = {
         "proof_type": "merkle_file_proof",

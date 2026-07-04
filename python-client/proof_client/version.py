@@ -13,7 +13,7 @@ from proof_client.evidence_model import (  # noqa: F401  (re-exports)
     VERIFICATION_STANDARD_VERSION,
 )
 
-APP_VERSION = "0.16.0"
+APP_VERSION = "1.0.0"
 APP_NAME = "Proof-of-Existence Local Evidence App"
 
 

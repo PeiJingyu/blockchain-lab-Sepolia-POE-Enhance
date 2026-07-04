@@ -1,6 +1,6 @@
 # Blockchain Proof-of-Existence Evidence System
 
-**Version 0.16.0 — v1 Release Candidate Preparation**
+**Version 1.0.0 — Local-First Blockchain Proof-of-Existence Evidence System**
 
 > 🎓 **Learning project** — a local-first blockchain proof-of-existence
 > evidence system, built stage by stage as a Solidity + Python + Web3
@@ -53,6 +53,7 @@ More: [QUICKSTART.md](QUICKSTART.md) · [INSTALL.md](INSTALL.md)
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Layers, data flow, design principles |
 | [CHANGELOG.md](CHANGELOG.md) | Release history |
 | [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) | Release gate |
+| [MAINTENANCE.md](MAINTENANCE.md) | Versioning + evidence compatibility promise |
 | [ROADMAP.md](ROADMAP.md) | v1.0 line and post-v1.0 ideas |
 | [docs/v1_scope.md](docs/v1_scope.md) | Frozen v1.0 feature boundary |
 | [examples/](examples/README.md) | Schema-validated example evidence |
@@ -334,6 +335,9 @@ python -m api.test_stage16_api_hardening
 # Stage 16: Dashboard release hardening (46 test cases)
 python -m api.test_stage16_dashboard_hardening
 
+# Stage 17: v1.0.0 release metadata + regressions (52 test cases)
+python -m proof_client.test_stage17_v1_release
+
 # Or run every suite in one command:
 ../scripts/run_all_tests.sh
 
@@ -378,7 +382,8 @@ python -m proof_client.test_all --chain
 | Stage 16 security review (`proof_client.test_stage16_security_review`) | 28 |
 | Stage 16 API hardening (`api.test_stage16_api_hardening`) | 50 |
 | Stage 16 dashboard hardening (`api.test_stage16_dashboard_hardening`) | 46 |
-| **Total** | **1893** |
+| Stage 17 v1.0.0 release (`proof_client.test_stage17_v1_release`) | 52 |
+| **Total** | **1945** |
 
 ## Evidence Package (Stage 6)
 
@@ -985,4 +990,5 @@ Full policy: [SECURITY.md](SECURITY.md)
 
 ## License
 
-MIT License — for educational use only.
+[MIT License](LICENSE) — built as an educational project; see
+[MAINTENANCE.md](MAINTENANCE.md) for the support scope.

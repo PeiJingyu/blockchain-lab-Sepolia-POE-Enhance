@@ -1,8 +1,10 @@
 # v1.0 Scope
 
+**Status: FROZEN — v1.0.0 was released against this scope on 2026-07-04.**
+
 This document freezes the functional boundary for the v1.0 release line.
-v0.16.0 is the release-candidate preparation; v1.0.0 ships this scope and
-nothing more.
+v0.16.0 was the release-candidate preparation; v1.0.0 shipped this scope
+and nothing more.
 
 ## What v1.0 Supports
 

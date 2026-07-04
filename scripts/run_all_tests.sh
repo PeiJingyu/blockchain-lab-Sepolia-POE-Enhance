@@ -48,6 +48,7 @@ SUITES=(
   proof_client.test_stage16_security_review
   api.test_stage16_api_hardening
   api.test_stage16_dashboard_hardening
+  proof_client.test_stage17_v1_release
 )
 
 for suite in "${SUITES[@]}"; do

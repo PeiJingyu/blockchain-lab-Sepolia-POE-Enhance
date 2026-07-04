@@ -498,12 +498,18 @@ def run_batch_registration(
         tx_hash_clean = tx_result["tx_hash"]
         if not tx_hash_clean.startswith("0x"):
             tx_hash_clean = "0x" + tx_hash_clean
-        if net_cfg and net_cfg.explorer_base_url:
-            explorer_url = f"{net_cfg.explorer_base_url.rstrip('/')}/tx/{tx_hash_clean}"
+        if net_cfg:
+            # Networks without a block explorer (e.g. Anvil) get no URL —
+            # never fall back to another network's explorer.
+            explorer_url = (
+                f"{net_cfg.explorer_base_url.rstrip('/')}/tx/{tx_hash_clean}"
+                if net_cfg.explorer_base_url else ""
+            )
         else:
             base = EXPLORER_TX_URL.rstrip("/")
             explorer_url = f"{base}/{tx_hash_clean}"
-        print(f"Explorer: {explorer_url}")
+        if explorer_url:
+            print(f"Explorer: {explorer_url}")
     else:
         print("\n[DRY RUN] Skipping on-chain registration.")
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "poe-evidence-app"
-version = "0.16.0"
+version = "1.0.0"
 description = "Local-first blockchain proof-of-existence evidence application"
 readme = { text = "Local-first proof-of-existence evidence application. See repository README.", content-type = "text/markdown" }
 requires-python = ">=3.11"

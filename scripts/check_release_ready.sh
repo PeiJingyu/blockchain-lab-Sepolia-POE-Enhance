@@ -30,6 +30,8 @@ req_exec() {
 echo "Checking release readiness..."
 echo ""
 echo "── Required documents ────────────────────────────────────────"
+req_file LICENSE
+req_file MAINTENANCE.md
 req_file CHANGELOG.md
 req_file RELEASE_CHECKLIST.md
 req_file SECURITY.md
@@ -46,6 +48,16 @@ req_exec scripts/run_all_tests.sh
 req_exec scripts/smoke_test.sh
 req_exec scripts/check_release_ready.sh
 req_file scripts/check_versions.py
+req_file scripts/check_doc_links.py
+
+echo ""
+echo "── Documentation links ───────────────────────────────────────"
+if [ -x "python-client/.venv/bin/python" ]; then
+  DOCPY="python-client/.venv/bin/python"
+else
+  DOCPY="python3"
+fi
+"$DOCPY" scripts/check_doc_links.py || FAILED=1
 
 echo ""
 echo "── Secret tracking checks ────────────────────────────────────"

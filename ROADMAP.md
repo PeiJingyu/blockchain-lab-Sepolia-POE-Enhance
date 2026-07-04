@@ -1,6 +1,6 @@
 # Roadmap
 
-## v1.0 (current line)
+## v1.0.0 (released)
 
 - Local-first blockchain proof-of-existence evidence system
 - Evidence Model v1.0 / Evidence Schema v1.0 / Verification Standard v1.0
@@ -9,7 +9,8 @@
 - Multi-network support (Sepolia, Base Sepolia, Anvil) as data
 - Deployment automation and gas cost studies
 - Local app packaging (`poe-app`), backup/restore, health checks
-- v0.16.0 is the release-candidate preparation; v1.0.0 freezes this scope
+- v0.16.0 was the release-candidate preparation; **v1.0.0 shipped this
+  frozen scope** (see `docs/release_validation_v1.0.0.md`)
 
 ## Post-v1.0 Ideas
 

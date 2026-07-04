@@ -6,7 +6,37 @@ versions correspond to project stages.
 
 ## [Unreleased]
 
-- v1.0.0 — Local-First Blockchain Proof-of-Existence Evidence System
+Post-v1.0 candidates are tracked in `ROADMAP.md`.
+
+## [1.0.0] — Local-First Blockchain Proof-of-Existence Evidence System (Stage 17)
+
+First official release. The feature scope is identical to the v0.16.0
+release candidate (frozen in `docs/v1_scope.md`); this release finalizes it.
+
+### Added
+- MIT `LICENSE` file
+- Maintenance and compatibility policy (`MAINTENANCE.md`) with the 1.x
+  evidence compatibility promise
+- Release criteria (`docs/v1_release_criteria.md`) and real-chain release
+  validation record (`docs/release_validation_v1.0.0.md`) — every workflow
+  executed against a live Anvil node, including negative tests
+- Demo walkthrough (`docs/demo_walkthrough.md`)
+- Project retrospective (`docs/project_retrospective_v1.md`)
+- Documentation link checker (`scripts/check_doc_links.py`), wired into
+  the release gate
+- Stage 17 release tests (`proof_client/test_stage17_v1_release.py`)
+
+### Changed
+- Version bumped to 1.0.0 (evidence model / schema / verification
+  standard remain 1.0, now frozen for the 1.x series)
+- README finalized for v1.0.0 (release-candidate wording removed)
+- `docs/v1_scope.md` marked FROZEN
+
+### Fixed
+- Batch evidence and per-file Merkle proofs registered on a network
+  without a block explorer (e.g. Anvil) no longer carry a Sepolia
+  explorer URL; networks without an explorer now yield an empty
+  `explorer_url` (found during real-chain release validation)
 
 ## [0.16.0] — v1 Release Candidate Preparation (Stage 16)
 
